@@ -23,7 +23,7 @@
 ### Mở đầu — Giới thiệu mục tiêu (30 giây)
 
 **Lời dẫn:**  
-“Đây là hệ thống quản lý vận hành nhà hàng Sen Việt. Em sẽ trình diễn quy trình một bàn khách vãng lai từ lúc mở ca đến khi thanh toán, dọn bàn và tổng hợp doanh thu. Hệ thống phân quyền theo từng vai trò nên mỗi nhân viên chỉ thao tác trong phạm vi công việc của mình.”
+“Đây là hệ thống quản lý vận hành nhà hàng Sen Việt. Em sẽ trình diễn quy trình tiếp nhận khách chưa đặt bàn trước từ lúc mở ca đến khi thanh toán, dọn bàn và tổng hợp doanh thu. Hệ thống phân quyền theo từng vai trò nên mỗi nhân viên chỉ thao tác trong phạm vi công việc của mình.”
 
 ### Bước 1 — Thu ngân mở ca (1 phút)
 
