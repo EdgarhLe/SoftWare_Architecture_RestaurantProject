@@ -58,7 +58,7 @@
 
 ### Bước 4 — Cập nhật món đã phục vụ và xem tạm tính (1 phút)
 
-**Thao tác:** Trong danh sách món đã gửi, mở **Thao tác** → chọn **Đã lên bàn phục vụ** cho món đã mang ra. Chọn **In Phiếu Tạm Tính** để xem chi tiết.
+**Thao tác:** Trong danh sách món đã gửi, mở **Thao tác** → chọn **Đã lên món** cho món đã mang ra. Chọn **In Phiếu Tạm Tính** để xem chi tiết.
 
 **Lời dẫn:**  
 “Sau khi món được mang ra, nhân viên cập nhật trạng thái để theo dõi tiến độ phục vụ. Phiếu tạm tính tổng hợp tiền món và các khoản tính theo quy tắc hiện hành.”
