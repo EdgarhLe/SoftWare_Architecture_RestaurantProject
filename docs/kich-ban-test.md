@@ -142,3 +142,37 @@ Trước khi thực hiện kiểm thử, đảm bảo ứng dụng `RestaurantMa
 | Duyệt chấm công (`/Attendance/*`) | Chặn (Login) | Chặn (`AccessDenied`) | Chặn (`AccessDenied`) | Cho phép *(Cần PIN QL)* |
 | Báo cáo doanh thu & Món bán chạy (`/Report/*`) | Chặn (Login) | Chặn (`AccessDenied`) | Chặn (`AccessDenied`) | Cho phép |
 
+---
+
+## 8. LUỒNG CHÍNH ƯU TIÊN (P0)
+
+Các kịch bản dưới đây là tập smoke test tối thiểu cho lần phát hành. Mỗi luồng đều sử dụng dữ liệu mẫu đã seed trong PostgreSQL.
+
+| Mã Test | Luồng chính | Điều kiện dữ liệu | Các bước thực hiện | Kết quả mong đợi |
+| :--- | :--- | :--- | :--- | :--- |
+| **TC-MAIN-01** | Đặt bàn có cọc và thanh toán cọc | Bàn trống, chưa có đơn trùng khung giờ | 1. Khách tra cứu bàn cho `4` người.<br>2. Chọn bàn phù hợp và nhập thông tin hợp lệ.<br>3. Xác nhận đặt bàn.<br>4. Thanh toán cọc bằng VietQR sandbox. | Tạo mã đặt bàn `BK-...`, giữ chỗ `15 phút`, tiền cọc `200.000đ`, trạng thái cuối `Confirmed`. |
+| **TC-MAIN-02** | Check-in, gọi món và gửi bếp | Có đặt bàn `Confirmed` cho ngày hiện tại | 1. Phục vụ check-in khách.<br>2. Gọi ít nhất một món ở mỗi trạm HotKitchen, ColdKitchen và Bar.<br>3. Gửi báo bếp. | Bàn chuyển `Occupied`, tạo Order liên kết Booking, sinh KOT riêng cho từng trạm và chuyển món sang `Cooking`. |
+| **TC-MAIN-03** | Phục vụ, tạm tính và thanh toán | Có Order đang mở; Thu ngân đã mở ca | 1. Phục vụ đánh dấu món đã lên.<br>2. Mở phiếu tạm tính và yêu cầu thanh toán.<br>3. Thu ngân lập hóa đơn và thu đủ tiền.<br>4. Phục vụ hoàn tất dọn bàn. | Hóa đơn `Paid`, số tiền VAT/cọc/tổng tiền khớp, Order đóng, bàn chuyển `Cleaning` rồi `Available`. |
+| **TC-MAIN-04** | Mở ca, thu tiền và đóng ca | Tiền đầu ca `2.000.000đ`; có ít nhất một hóa đơn tiền mặt | 1. Thu ngân mở ca.<br>2. Thực hiện thanh toán tiền mặt.<br>3. Kiểm tra lịch ca.<br>4. Đóng ca với tổng tiền đếm khớp lý thuyết. | Ca chuyển `Closed`, số tiền lý thuyết bằng đầu ca cộng tiền mặt thu trong ca, chênh lệch `0đ`. |
+| **TC-MAIN-05** | Quản lý báo cáo và thực đơn | Có hóa đơn `Paid` trong khoảng lọc | 1. Quản lý xem báo cáo doanh thu.<br>2. Lọc ngày và xuất CSV.<br>3. Xem danh sách món bán chạy. | Báo cáo không tính hóa đơn `Voided`, tách tiền mặt/chuyển khoản đúng, CSV tải được và hiển thị tiếng Việt chuẩn UTF-8. |
+
+---
+
+## 9. LUỒNG NGOẠI LỆ BẮT BUỘC (P0/P1)
+
+| Mã Test | Loại ngoại lệ | Tác vụ bị thử | Điều kiện kích hoạt | Kết quả mong đợi |
+| :--- | :--- | :--- | :--- | :--- |
+| **TC-EX-01** | Hết thời gian giữ cọc | Thanh toán cọc đặt bàn | Để quá `15 phút` không xác nhận thanh toán | Booking chuyển `Cancelled/Expired` hoặc không còn giữ bàn; bàn được giải phóng, không ghi nhận thanh toán. |
+| **TC-EX-02** | Xung đột bàn đồng thời | Tạo booking cho cùng bàn | Hai khách cùng xác nhận một bàn trong cùng khung `±2 giờ` | Chỉ một giao dịch thành công; giao dịch sau bị từ chối `Booking.Conflict`, dữ liệu không bị ghi đôi. |
+| **TC-EX-03** | Thông tin khách không hợp lệ | Tạo đặt bàn | Họ tên chứa chữ số/ký tự không hợp lệ, SĐT sai đầu số hoặc email sai định dạng | Không tạo Booking/Customer; form giữ dữ liệu đã nhập và hiển thị lỗi riêng cho từng trường. |
+| **TC-EX-04** | Chọn bàn vượt sức chứa | Tạo đặt bàn/đón khách | Số khách lớn hơn `Capacity` của bàn | Từ chối `Table.OverCapacity`, không tạo Order/Booking và không đổi trạng thái bàn. |
+| **TC-EX-05** | Bàn đang bảo trì | Tạo đặt bàn hoặc xếp khách | Bàn ở trạng thái `OutOfService` | Không xuất hiện trong kết quả tìm bàn; request trực tiếp bị chặn `Table.OutOfService`. |
+| **TC-EX-06** | Thời gian đặt sai ràng buộc | Tìm/tạo booking | Thời gian đặt dưới `60 phút` hoặc vượt `365 ngày` | Từ chối truy vấn hoặc tạo Booking với mã lỗi `Booking.MinLeadTime`/`Booking.MaxAdvanceDays`. |
+| **TC-EX-07** | Món đã hết/sai trạng thái | Gọi món tại bàn | Món `IsAvailable = false` hoặc món đã chuyển sang `Cooking/Served` | Món không cho thêm mới; thay đổi trực tiếp món đã gửi bếp bị chặn và yêu cầu quy trình đổi/trả món. |
+| **TC-EX-08** | Thanh toán không đủ tiền mặt | Xác nhận thanh toán | Tiền khách đưa thấp hơn `FinalAmount` | Không tạo hóa đơn và không đóng Order/bàn; hiển thị `Payment.InsufficientCash` với số tiền còn thiếu. |
+| **TC-EX-09** | Thanh toán trùng | Xác nhận thanh toán hai lần | Order đã có hóa đơn `Paid` | Lần sau bị chặn `Order.Closed`, không tạo hóa đơn/bản ghi doanh thu trùng. |
+| **TC-EX-10** | Đóng ca chênh lệch quỹ | Đóng ca có chênh lệch thực tế/lý thuyết | Tiền thực tế khác `TheoreticalCash` | Yêu cầu nhập giải trình và PIN Quản lý; khi thiếu sai bất kỳ dữ liệu nào thì không đóng ca. |
+| **TC-EX-11** | PIN Quản lý sai | Đổi/trả món, cập nhật giá, hủy hóa đơn | Nhập sai PIN ở thao tác nhạy cảm | Từ chối thao tác, không thay đổi dữ liệu, không ghi trạng thái thành công. |
+| **TC-EX-12** | Phân quyền RBAC | Truy cập trực tiếp chức năng trái vai trò | Khách hàng/chưa đăng nhập hoặc nhân viên khác đăng nhập | Chuyển hướng đăng nhập hoặc `/Account/AccessDenied`; không cho thực thi POST trực tiếp. |
+| **TC-EX-13** | Tài khoản bị khóa/ngừng hoạt động | Đăng nhập | Nhập sai mật khẩu 5 lần, hoặc nhân viên có `IsActive = false` | Không cấp phiên đăng nhập; hiển thị thông báo khóa `15 phút` hoặc tài khoản đã ngưng hoạt động. |
+
