@@ -63,7 +63,7 @@
 **Lời dẫn:**  
 “Sau khi món được mang ra, nhân viên cập nhật trạng thái để theo dõi tiến độ phục vụ. Phiếu tạm tính tổng hợp tiền món và các khoản tính theo quy tắc hiện hành.”
 
-**Kết quả cần chỉ:** Trạng thái món chuyển thành **Đã lên bàn**; phiếu tạm tính hiển thị các khoản tiền liên quan.
+**Kết quả cần chỉ:** Trạng thái món chuyển thành **Đã lên món**; phiếu tạm tính hiển thị các khoản tiền liên quan.
 
 ### Bước 5 — Thu ngân thanh toán (1–2 phút)
 
