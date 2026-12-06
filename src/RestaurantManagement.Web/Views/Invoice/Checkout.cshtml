@@ -26,23 +26,7 @@
             </div>
 
             <!-- Customer Phone Lookup for Membership -->
-            <form asp-action="Checkout" method="get" class="mb-4">
-                <input type="hidden" name="orderId" value="@Model.OrderId" />
-                <label class="form-label small fw-semibold">Số điện thoại khách hàng (Tra cứu Thẻ Thành Viên)</label>
-                <div class="input-group">
-                    <span class="input-group-text bg-light"><i class="bi bi-telephone"></i></span>
-                    <input type="tel" name="customerPhone" value="@Model.CustomerPhone" class="form-control" maxlength="12" pattern="@RestaurantManagement.Common.Validation.ValidationRules.PhoneHtmlPattern" title="@RestaurantManagement.Common.Validation.ValidationRules.PhoneErrorMessage" placeholder="Nhập SĐT để áp dụng giảm giá 5%, 10%, 15%..." />
-                    <button type="submit" class="btn btn-outline-primary fw-semibold">
-                        <i class="bi bi-search me-1"></i> Tra cứu & Áp dụng
-                    </button>
-                </div>
-                @if (Model.Invoice.MembershipRank != MembershipRank.Standard)
-                {
-                    <div class="mt-2 small text-success fw-semibold">
-                        <i class="bi bi-patch-check-fill me-1"></i> Khách hàng: <strong>@(Model.Invoice.CustomerName ?? "Thành viên")</strong> &bull; Hạng thẻ: <strong>@Model.Invoice.MembershipRank</strong>
-                    </div>
-                }
-            </form>
+            
 
             <!-- Financial Calculation Table -->
             <div class="p-3 bg-light rounded-3">
