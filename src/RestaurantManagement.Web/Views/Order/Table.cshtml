@@ -191,7 +191,7 @@
                                 _ => "bg-secondary-subtle text-secondary"
                             };
                             var statusText = item.Status switch {
-                                OrderItemStatus.Served => "Đã lên bàn",
+                                OrderItemStatus.Served => "Đã lên món",
                                 OrderItemStatus.Ready => "Sẵn sàng",
                                 OrderItemStatus.Cooking => "Đang nấu",
                                 OrderItemStatus.Cancelled => "Đã hủy",
@@ -224,7 +224,7 @@
                                                     <input type="hidden" name="orderDetailId" value="@item.Id" />
                                                     <input type="hidden" name="orderId" value="@Model.Order.Id" />
                                                     <button type="submit" class="dropdown-item small text-success">
-                                                        <i class="bi bi-check-circle me-2"></i>Đã lên bàn phục vụ
+                                                        <i class="bi bi-check-circle me-2"></i>Đã lên món
                                                     </button>
                                                 </form>
                                             </li>
